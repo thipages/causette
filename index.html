@@ -1,105 +1,34 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Jeu P2P Tour par Tour avec PeerJS</title>
+  <title>PAP</title>
   <script src="https://unpkg.com/peerjs@1.4.7/dist/peerjs.min.js"></script>
-  <style>
-    body { font-family: Arial, sans-serif; margin: 20px; }
-    #game { margin-top: 20px; }
-    button { padding: 8px 16px; margin: 5px; }
-    #status { font-weight: bold; color: blue; }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Jeu P2P Tour par Tour avec PeerJS</h1>
-  <div>
-    <p>Mon ID : <span id="my-id"></span></p>
-    <input type="text" id="other-id" placeholder="ID de l'adversaire">
-    <button onclick="connect()">Se connecter</button>
+  <!-- Section Connexion -->
+  <div id="connection-section">
+    <h2>Connexion</h2>
+    <p>Mon ID : <span id="connection-my-id"></span></p>
+    <input type="text" id="connection-other-id" placeholder="ID de l'adversaire">
+    <button id="connection-connect-btn">Se connecter</button>
+    <button id="connection-reconnect-btn" style="display: none;">Reconnecter</button>
+    <div id="connection-status">En attente...</div>
   </div>
-  <div id="game">
-    <button id="rock" disabled>Pierre</button>
-    <button id="paper" disabled>Feuille</button>
-    <button id="scissors" disabled>Ciseaux</button>
+
+  <!-- Section Jeu -->
+  <div id="game-section">
+    <h2>Jeu</h2>
+    <div id="game-buttons">
+      <button id="game-rock-btn" disabled>Pierre</button>
+      <button id="game-paper-btn" disabled>Feuille</button>
+      <button id="game-scissors-btn" disabled>Ciseaux</button>
+    </div>
+    <div id="game-status">Prêt à jouer</div>
+    <div id="game-result"></div>
+    <div id="game-score">Score: 0 - 0</div>
   </div>
-  <div id="status">En attente...</div>
-  <div id="result"></div>
 
-  <script>
-    // 1. Générer un ID unique sans bibliothèque externe
-    function generateId() {
-      return 'player-' + Math.random().toString(36).substring(2, 9);
-    }
-    const myId = generateId();
-    document.getElementById('my-id').textContent = myId;
-
-    // 2. Initialiser PeerJS
-    const peer = new Peer(myId);
-    let conn;
-    let isMyTurn = false;
-
-    // 3. Afficher l'ID et attendre la connexion
-    peer.on('open', () => {
-      document.getElementById('status').textContent = `Prêt ! Partage ton ID avec un ami.`;
-    });
-
-    // 4. Se connecter à un autre joueur
-    function connect() {
-      const otherId = document.getElementById('other-id').value;
-      conn = peer.connect(otherId);
-      setupConnection();
-    }
-
-    // 5. Accepter une connexion entrante
-    peer.on('connection', (c) => {
-      conn = c;
-      setupConnection();
-    });
-
-    // 6. Configurer la connexion
-    function setupConnection() {
-      conn.on('open', () => {
-        document.getElementById('status').textContent = "Connecté ! Tirer au sort qui commence...";
-        isMyTurn = Math.random() > 0.5;
-        if (isMyTurn) {
-          document.getElementById('status').textContent = "À toi de jouer !";
-          enableButtons(true);
-        } else {
-          document.getElementById('status').textContent = "Adversaire joue en premier...";
-        }
-      });
-
-      conn.on('data', (data) => {
-        document.getElementById('result').textContent = `Adversaire a joué: ${data}. À toi !`;
-        enableButtons(true);
-        isMyTurn = true;
-      });
-
-      conn.on('close', () => {
-        document.getElementById('status').textContent = "Adversaire déconnecté.";
-        enableButtons(false);
-      });
-    }
-
-    // 7. Envoyer un coup
-    function sendMove(move) {
-      conn.send(move);
-      document.getElementById('result').textContent = `Tu as joué: ${move}.`;
-      enableButtons(false);
-      isMyTurn = false;
-    }
-
-    // 8. Gérer les boutons
-    function enableButtons(enable) {
-      document.getElementById('rock').disabled = !enable;
-      document.getElementById('paper').disabled = !enable;
-      document.getElementById('scissors').disabled = !enable;
-    }
-
-    // 9. Associer les boutons
-    document.getElementById('rock').onclick = () => sendMove('Pierre');
-    document.getElementById('paper').onclick = () => sendMove('Feuille');
-    document.getElementById('scissors').onclick = () => sendMove('Ciseaux');
-  </script>
+  <script type="module" src="index.js"></script>
 </body>
 </html>
